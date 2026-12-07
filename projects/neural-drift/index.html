@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural drift: does a reach look the same tomorrow? — Avinash Schwarzkopf</title>
+<meta name="description" content="An exploratory look at cross-session drift in human intracortical recordings (FALCON H1): whether the low-dimensional structure of reaching survives from day to day, and what happened when I tried to use it.">
+<meta property="og:image" content="https://avinashschwarzkopf.github.io/assets/img/doodles/neural-drift.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  .viz-frame { display: block; width: 100%; height: min(70vh, 600px); border: 0; background: #111827; }
+  .result-table { width: 100%; max-width: 700px; border-collapse: collapse; margin: 24px 0; font-size: 15px; }
+  .result-table th, .result-table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .result-table th { font: 500 12px/1.4 var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .result-table td:first-child { color: var(--ink); }
+  .result-table td.num { font: 500 20px/1.2 var(--serif); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<nav class="nav scrolled" aria-label="Site">
+  <div class="wrap">
+    <a class="mark" href="../../index.html">Avinash Schwarzkopf</a>
+    <ul>
+      <li><a href="../../index.html#projects">Projects</a></li>
+      <li><a href="../../index.html#doodles">Doodles</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="article">
+  <div class="wrap">
+    <a class="back" href="../../index.html#projects">&larr; All projects</a>
+
+    <header>
+      <p class="eyebrow">Project &middot; June 2026 &middot; Exploratory</p>
+      <h1>Neural drift: does a reach look the same tomorrow?</h1>
+      <p class="standfirst">
+        Brain&ndash;computer interfaces work for a day and then degrade, because the recorded signals drift. I went
+        looking for structure in the neural activity that stays put from one day to the next. Mostly, I found out how
+        noisy neural data is.
+      </p>
+      <div class="meta-row"><span><b>176</b> recorded units</span><span><b>170</b> reaches</span><span><b>6</b> recording days over ~3 weeks</span><span><b>8</b> reach targets</span></div>
+    </header>
+
+    <section class="wide" aria-label="Interactive neural geometry plot">
+      <div class="panel dark-panel">
+        <iframe class="viz-frame" src="geometry.html" title="3D plot of condition-averaged neural states: 8 reach targets across 6 sessions" loading="lazy"></iframe>
+      </div>
+      <figcaption>Each point is the average neural state for one reach target on one day, projected to 3D. Same color means same target, and lines connect a target&rsquo;s six days. If the geometry were stable, colors would cluster together. Instead, points cluster by <em>day</em>, with every target on a given day piled together. Drag to rotate. <a href="geometry.html">Open full screen</a>.</figcaption>
+    </section>
+
+    <div class="prose">
+      <h2>The problem</h2>
+      <p>
+        An intracortical brain&ndash;computer interface records from a small array of electrodes in motor cortex and decodes
+        intended movements from the activity. Decoders trained on one day work well that day. But the recordings
+        shift: electrodes move slightly, neurons drop in and out, and the baseline changes. Within days, the decoder
+        degrades and has to be recalibrated with fresh labeled data. Solving this <em>cross-session drift</em> without
+        new labels would make BCIs work out of the box, which matters a great deal for people with paralysis or ALS.
+      </p>
+      <p>
+        One promising idea fits my interest in representational geometry. Individual channels may drift, but the
+        <em>low-dimensional structure</em> of the population activity, its &ldquo;manifold,&rdquo; may stay the same. If so, you could
+        realign each new day to the old geometry without any labels.
+      </p>
+
+      <h2>The data</h2>
+      <p>
+        I used dataset <strong>H1</strong> from the <strong>FALCON</strong> benchmark, a public dataset of intracortical recordings
+        from a human participant doing cued reach-and-grasp movements. I chose it for two reasons. The behavior is cued,
+        so the same movements repeat across sessions, and that repetition is what lets you ask whether the geometry
+        itself moved. And the benchmark has a track specifically for methods that adapt to a new day without labels.
+      </p>
+      <p>
+        I originally wanted to do this with <em>speech</em>, using phonemes as clean, discrete categories. It turned out the phoneme
+        labels in the speech datasets come from aligning audio with a trained model, so the &ldquo;ground truth&rdquo; is itself
+        a model&rsquo;s estimate, with noisy timing. Movement seemed cleaner, and the geometric question is the same.
+      </p>
+
+      <h2>What I tried</h2>
+
+      <h3>1. Look at it</h3>
+      <p>
+        I cut each reach out of the continuous recording using the movement kinematics, binned and smoothed the spikes,
+        and projected all 170 reaches into a shared low-dimensional space. Then I averaged by target and day (the plot above).
+        The first and clearest result: day-to-day differences dominate target-to-target differences.
+      </p>
+
+      <h3>2. Compare shapes against chance</h3>
+      <p>
+        Even if the trajectories move around, maybe their <em>shape</em> is conserved. I compared same-condition trajectories
+        against a null of random smooth trajectories with matched variance. Real pairs were closer than random ones
+        (88% of real pairs beat the null median). With Procrustes alignment, which rotates and shifts shapes onto each
+        other, the leftover mismatch was much smaller for real data than for the null. The amount of rotation needed,
+        though, was indistinguishable from chance.
+      </p>
+      <div class="callout">
+        <p><strong>A caveat I found later.</strong> These comparisons grouped trials by their trial ID. I later realized trial
+        IDs are sequential counters within each file, so the same ID in two files isn&rsquo;t necessarily the same target.
+        I switched to labeling targets by clustering where each reach ended, which the later analyses use. So I treat
+        the shape comparisons as superseded, not as findings.</p>
+      </div>
+
+      <h3>3. Find the informative moments</h3>
+      <p>
+        I aligned every reach to movement onset, including a second of activity <em>before</em> the movement started.
+        Then I slid a 300&nbsp;ms window along the timeline and asked which windows best distinguish each target from the others,
+        allowing &plusmn;100&nbsp;ms of timing slack. This produced an interactive map of where in a reach, including before it starts, the target information lives.
+      </p>
+
+      <h3>4. Decode, and test across days</h3>
+      <p>
+        Finally, a decoder. I removed the simplest drift by z-scoring every channel within each day (unsupervised, no labels),
+        projected to 45 dimensions, and classified each reach by how well its path overlaps each target&rsquo;s average path over time.
+        I tested it two ways. Holding out one trial lets same-day trials into training, which is the easy case. Holding out
+        a whole day forces the decoder to generalize across drift, which is the honest test.
+      </p>
+
+      <table class="result-table">
+        <thead><tr><th>Test</th><th>Accuracy</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Chance (8 targets)</td><td class="num">12.5%</td><td>Guessing</td></tr>
+          <tr><td>Leave one trial out</td><td class="num">29%</td><td>Same-day data available</td></tr>
+          <tr><td>Leave one day out</td><td class="num">28%</td><td>Decoding a day it has never seen</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The decoder didn&rsquo;t fall apart on a new day, which is the encouraging part. But it was only about twice
+        chance even on familiar days, so there wasn&rsquo;t much to lose.
+      </p>
+
+      <h2>What I took away</h2>
+      <ul>
+        <li><strong>Neural data is noisy, and less reliable to build on than I expected.</strong> In the averages I looked at,
+          <em>when</em> a reach was recorded mattered more than <em>what</em> the reach was.</li>
+        <li><strong>Labels are harder than they look.</strong> I lost time to an assumption about trial IDs. Getting trustworthy
+          condition labels, for speech or for movement, turned out to be a project in itself.</li>
+        <li><strong>A pretty picture isn&rsquo;t evidence.</strong> I also built an electrode playback where activity sweeps across the
+          array as a traveling wave. It looks great, and it&rsquo;s entirely a product of how I sorted the units.</li>
+      </ul>
+      <p>
+        If I came back to this, I&rsquo;d start from the benchmark&rsquo;s baseline decoders and established alignment methods,
+        rather than building every step myself, and use my own geometric analyses to probe <em>why</em> those methods succeed or fail.
+      </p>
+
+      <h3>Data</h3>
+      <ul class="ref-list">
+        <li>FALCON benchmark, dataset H1 (human reach-and-grasp), held-in calibration sessions.</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:56px"><a class="more" href="../../index.html#projects"><span class="arr">&larr;</span> Back to all projects</a></p>
+  </div>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <p class="eyebrow" style="margin-bottom:14px">Get in touch</p>
+    <h2><a href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a></h2>
+  </div>
+</footer>
+
+</body>
+</html>
