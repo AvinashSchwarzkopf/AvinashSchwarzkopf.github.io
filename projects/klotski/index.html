@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving Klotski by walking through it — Avinash Schwarzkopf</title>
+<meta name="description" content="Klotski's 25,955 positions laid out as a 3D map, and an agent that tries to solve the puzzle by navigating that map the way hippocampal models plan routes.">
+<meta property="og:image" content="https://avinashschwarzkopf.github.io/assets/img/klotski.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  #kv { width: 100%; height: min(72vh, 640px); cursor: grab; touch-action: none; }
+  #kv:active { cursor: grabbing; }
+  @media (pointer: coarse) { #kv { touch-action: pan-y; height: min(62vh, 520px); } }
+  .board { display: grid; grid-template-columns: repeat(4, 22px); grid-template-rows: repeat(5, 22px); gap: 3px; padding: 6px; background: var(--paper-2); border-radius: 6px; width: max-content; }
+  .board i { border-radius: 3px; background: var(--ink-2); }
+  .board i.b { background: var(--accent); }
+  .board-row { display: flex; gap: 22px; align-items: center; margin: 24px 0; }
+  .board-row p { margin: 0; font-size: 15px; color: var(--muted); max-width: 34em; }
+</style>
+</head>
+<body>
+
+<nav class="nav scrolled" aria-label="Site">
+  <div class="wrap">
+    <a class="mark" href="../../index.html">Avinash Schwarzkopf</a>
+    <ul>
+      <li><a href="../../index.html#projects">Projects</a></li>
+      <li><a href="../../index.html#doodles">Doodles</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="article">
+  <div class="wrap">
+    <a class="back" href="../../index.html#projects">&larr; All projects</a>
+
+    <header>
+      <p class="eyebrow">Project &middot; June 2026</p>
+      <h1>Solving Klotski by walking through it</h1>
+      <p class="standfirst">
+        What if a puzzle were a place? Lay out every position of a sliding-block puzzle in space, put an agent at the
+        start, and let it find the exit the way an animal finds its way through a familiar landscape.
+      </p>
+      <div class="meta-row"><span><b>25,955</b> positions</span><span><b>41,948</b> moves between them</span><span><b>964</b> solved positions</span><span><b>116</b> moves on the shortest solution</span></div>
+    </header>
+
+    <section class="wide" aria-label="Interactive state graph">
+      <div class="panel dark-panel">
+        <div class="bar">
+          <button class="chip go" id="run" type="button">&#9654; Run the agent</button>
+          <button class="chip" id="stop" type="button">Pause</button>
+          <button class="chip" id="zin" type="button" aria-label="Zoom in">+</button>
+          <button class="chip" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+          <span class="spacer"></span>
+          <span class="readout" id="status" aria-live="polite">Drag to rotate &middot; scroll to zoom</span>
+        </div>
+        <canvas id="kv" aria-label="A rotating 3D map of all Klotski positions. Start is green, solved positions are red, the agent's path is blue."></canvas>
+        <div class="legend">
+          <span><i style="background:#7ad98a"></i>start position</span>
+          <span><i style="background:#ff6a55"></i>solved positions</span>
+          <span><i style="background:#7fa8ff"></i>agent&rsquo;s path</span>
+          <span><i style="background:#fff;opacity:.6"></i>imagined walks, this step</span>
+        </div>
+      </div>
+      <figcaption>Every dot is one arrangement of the blocks. Two dots are joined if one move turns one into the other. The layout is a 3D force-directed embedding, so positions a few moves apart sit near each other.</figcaption>
+    </section>
+
+    <div class="prose">
+      <h2>Where the idea came from</h2>
+      <p>
+        <a href="https://www.youtube.com/@2swap" target="_blank" rel="noopener">2swap</a> has a YouTube video that
+        draws the state space of Klotski, the classic sliding-block puzzle where you have to slide a big
+        2&times;2 block out through a gap at the bottom. Every arrangement of the blocks becomes a node, every legal move
+        becomes an edge, and the whole puzzle turns into a shape you can look at. That part is 2swap&rsquo;s idea, and the video is
+        well worth watching.
+      </p>
+
+      <div class="board-row">
+        <div class="board" aria-hidden="true">
+          <i style="grid-area:1/1/3/2"></i><i class="b" style="grid-area:1/2/3/4"></i><i style="grid-area:1/4/3/5"></i>
+          <i style="grid-area:3/1/5/2"></i><i style="grid-area:3/2/4/4"></i><i style="grid-area:3/4/5/5"></i>
+          <i style="grid-area:4/2/5/3"></i><i style="grid-area:4/3/5/4"></i>
+          <i style="grid-area:5/1/6/2"></i><i style="grid-area:5/4/6/5"></i>
+        </div>
+        <p>The starting layout. Ten blocks on a 4&times;5 board, two empty squares. The goal is to get the big block (orange) to the bottom middle.</p>
+      </div>
+
+      <h2>My contribution: the puzzle as a place</h2>
+      <p>
+        Once a task is drawn as a map, solving it starts to look like navigation. That is the idea I wanted to test.
+        In the brain, the hippocampus is famous for building maps of space: place cells fire at particular locations,
+        and together they form what Tolman called a <em>cognitive map</em>. A growing body of work suggests that the same
+        machinery also maps abstract spaces, like the relationships between concepts or the states of a task. Animals
+        also seem to use the map to plan. Before choosing a route, hippocampal activity sweeps ahead of the animal along possible
+        paths, as if it were trying them out in its head.
+      </p>
+      <p>
+        So I encoded Klotski in space and gave an agent only what a navigating animal has: where it is, where the goal
+        is, and the ability to imagine walking a little way ahead. The agent knows nothing about blocks or rules.
+      </p>
+
+      <h3>How the agent moves</h3>
+      <ol>
+        <li><strong>Imagine.</strong> From its current position it imagines 5 random walks, each 7 moves long. These are the
+          white lines in the visualization, a stand-in for hippocampal forward sweeps.</li>
+        <li><strong>Evaluate.</strong> It scores each walk by where it ends up: how close that endpoint sits to the nearest solved
+          position, as the crow flies through the 3D layout. Places it has already visited cost extra, so it doesn&rsquo;t pace in circles.</li>
+        <li><strong>Step.</strong> It takes the first move of the best walk and repeats. If an imagined walk actually reaches a solved
+          position, it follows that walk all the way.</li>
+      </ol>
+
+      <h2>What happens</h2>
+      <p>
+        The agent makes quick progress at first. It reliably heads toward the region of the map where the solved
+        positions live. Then it gets stuck. In my runs it usually closes a good part of the straight-line distance
+        and stalls in a pocket of the graph, short of the goal.
+      </p>
+      <p>
+        The reason is the interesting part. In this layout the shortest real solution first moves <em>away</em> from the
+        goal: its straight-line distance to a solved position rises before it falls. A navigator that trusts straight-line
+        distance gets fooled by that detour, the same way you get fooled by a building that looks close but sits across a
+        river with no bridge. The map preserves which states are neighbours, but it doesn&rsquo;t preserve how far apart
+        states are in moves.
+      </p>
+      <blockquote>Being near the goal on the map and being near the goal in moves are different things, and the gap between them is where the planning problem lives.</blockquote>
+      <p>
+        That points to the next questions. The obvious next step is to try different numbers of dimensions and see
+        how the agent&rsquo;s efficacy changes. Does a 2D map trap it more often, and does a higher-dimensional one free it? I&rsquo;ve
+        started by looking at the spectrum of the graph&rsquo;s Laplacian to estimate how many dimensions the map really
+        needs. And how should the agent&rsquo;s imagined walks be shaped so they get it across the river?
+      </p>
+
+      <h2>Under the hood</h2>
+      <ul>
+        <li>The state graph is built by depth-first search over legal single-block moves, starting from the standard layout.</li>
+        <li>The 3D layout is a force-directed simulation (d3-force-3d): edges pull neighbours together, and every node repels every other.
+          It takes several minutes to settle, so this page loads a precomputed layout.</li>
+        <li>The agent here is a faithful port of my original visualization: 5 imagined walks of 7 steps, a visit penalty,
+          and a cap of 3,000 steps per run.</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:56px"><a class="more" href="../../index.html#projects"><span class="arr">&larr;</span> Back to all projects</a></p>
+  </div>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <p class="eyebrow" style="margin-bottom:14px">Get in touch</p>
+    <h2><a href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a></h2>
+  </div>
+</footer>
+
+<script src="data/graph.js"></script>
+<script src="data/pos.js"></script>
+<script src="klotski.js"></script>
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  var view = KlotskiView(document.getElementById('kv'), {
+    yaw: 1.57, pitch: 0.0,
+    onStatus: function (s) {
+      if (s.solved) statusEl.innerHTML = '<b>Solved</b> in ' + s.steps + ' steps';
+      else if (s.capped) statusEl.innerHTML = 'Stopped after <b>' + s.steps + '</b> steps without reaching the goal';
+      else statusEl.innerHTML = 'step <b>' + s.steps + '</b>';
+    }
+  });
+  view.fit(0.06);
+  view.start();
+  document.getElementById('run').addEventListener('click', function () { view.run(); });
+  document.getElementById('stop').addEventListener('click', function () { view.stop(); });
+  document.getElementById('zin').addEventListener('click', function () { view.zoomBy(1.25); });
+  document.getElementById('zout').addEventListener('click', function () { view.zoomBy(0.8); });
+})();
+</script>
+</body>
+</html>

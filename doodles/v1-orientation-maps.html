@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientation maps from scratch: a self-organizing V1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-text-primary:#1b1a17; --color-text-secondary:#6d685f;
+    --color-background-primary:#f6f3ec; --color-background-secondary:#ece7dc;
+    --color-border-tertiary:#ddd6c8; --color-border-secondary:#c9c1b1; --color-border-info:#b5502b;
+    --border-radius-md:10px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--color-background-primary); color:var(--color-text-primary);
+         font:15px/1.5 Inter, -apple-system, system-ui, sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font:500 34px/1.15 Newsreader, Georgia, serif; margin:0 0 8px; letter-spacing:-.01em; }
+  .sub { color:var(--color-text-secondary); max-width:68ch; margin:0 0 8px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  button { font:inherit; font-size:14px; padding:7px 14px; border-radius:8px; cursor:pointer;
+           border:1px solid var(--color-border-secondary); background:#fff; color:var(--color-text-primary); }
+  button:hover { border-color:var(--color-border-info); }
+  input[type=range] { accent-color:#b5502b; }
+</style>
+</head>
+<body>
+<main>
+<h1>Orientation maps from scratch</h1>
+<p class="sub">A small self-organizing map that is shown random patches of natural-image-like input. Nobody tells
+the units what to look for, yet they end up as edge detectors, and neighbouring units come to prefer similar
+angles, like the orientation maps in primary visual cortex. Press Start, then switch to the orientation map view.</p>
+<div style="padding: 1rem 0;">
+<h2 class="sr-only">An interactive simulation showing how neurons in a self-organizing map learn to detect oriented edges when fed natural-image-like input, with a tuning-curve probe and an orientation map view.</h2>
+
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:1rem;">
+  <button id="run" style="min-width:96px;"><i class="ti ti-player-play" style="font-size:16px; vertical-align:-2px; margin-right:6px" aria-hidden="true"></i>Start</button>
+  <button id="reset"><i class="ti ti-refresh" style="font-size:16px; vertical-align:-2px; margin-right:6px" aria-hidden="true"></i>Reset</button>
+  <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:180px;">
+    <label style="font-size:13px; color:var(--color-text-secondary);">Speed</label>
+    <input type="range" id="speed" min="1" max="60" value="20" step="1" style="flex:1;" />
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button id="view-rf" class="vbtn" data-view="rf" style="border:2px solid var(--color-border-info);">Receptive fields</button>
+    <button id="view-map" class="vbtn" data-view="map">Orientation map</button>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1rem;">
+  <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+    <div style="font-size:13px; color:var(--color-text-secondary);">Patches shown</div>
+    <div id="stat-iter" style="font-size:24px; font-weight:500;">0</div>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+    <div style="font-size:13px; color:var(--color-text-secondary);">Mean tuning sharpness</div>
+    <div id="stat-tune" style="font-size:24px; font-weight:500;">—</div>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+    <div style="font-size:13px; color:var(--color-text-secondary);">Learning radius</div>
+    <div id="stat-radius" style="font-size:24px; font-weight:500;">—</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; align-items:start;">
+  <div>
+    <div style="font-size:13px; color:var(--color-text-secondary); margin-bottom:6px;" id="grid-label">Receptive fields — click any unit to probe it</div>
+    <canvas id="grid" width="420" height="420" style="width:100%; border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-md); cursor:crosshair; image-rendering:pixelated;"></canvas>
+  </div>
+  <div>
+    <div style="font-size:13px; color:var(--color-text-secondary); margin-bottom:6px;">Tuning curve of selected unit</div>
+    <canvas id="tuning" width="320" height="220" style="width:100%; border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-md);"></canvas>
+    <div id="tuning-caption" style="font-size:13px; color:var(--color-text-secondary); margin-top:8px; line-height:1.5;">
+      Click a unit in the grid to sweep a grating through every orientation and measure its response. Before training it responds to everything; after training you'll see a bell curve peaked at its preferred angle.
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/seedrandom/3.0.5/seedrandom.min.js"></script>
+<script>
+(function(){
+  const RNG = new Math.seedrandom('v1');
+  const rand = () => RNG();
+  const randn = () => { let u=0,v=0; while(u===0)u=rand(); while(v===0)v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+
+  const PS = 12;          // patch side (pixels)
+  const PD = PS*PS;       // patch dimension
+  const G = 16;           // grid side (units)
+  const N = G*G;          // number of units
+
+  let W = [];             // weights[N][PD]
+  let prefAngle = new Float32Array(N);
+  let sharpness = new Float32Array(N);
+  let iter = 0;
+  let running = false;
+  let selected = 0;
+  let view = 'rf';
+
+  function initWeights(){
+    W = [];
+    for(let i=0;i<N;i++){
+      const w = new Float32Array(PD);
+      let m=0;
+      for(let k=0;k<PD;k++){ w[k]=randn(); m+=w[k]; }
+      m/=PD;
+      let nrm=0;
+      for(let k=0;k<PD;k++){ w[k]-=m; nrm+=w[k]*w[k]; }
+      nrm=Math.sqrt(nrm)||1;
+      for(let k=0;k<PD;k++) w[k]/=nrm;
+      W.push(w);
+    }
+    iter=0;
+  }
+
+  // Generate a natural-ish input patch: an oriented edge/grating with
+  // random angle, phase, frequency, plus 1/f-ish noise. This carries the
+  // oriented structure of natural image statistics without loading photos.
+  const cx=(PS-1)/2, cy=(PS-1)/2;
+  function makePatch(){
+    const p = new Float32Array(PD);
+    const theta = rand()*Math.PI;
+    const ct=Math.cos(theta), st=Math.sin(theta);
+    const freq = 0.25 + rand()*0.5;
+    const phase = rand()*2*Math.PI;
+    const sigma = 2.5 + rand()*2.5;
+    for(let y=0;y<PS;y++){
+      for(let x=0;x<PS;x++){
+        const dx=x-cx, dy=y-cy;
+        const proj = dx*ct + dy*st;
+        const env = Math.exp(-(dx*dx+dy*dy)/(2*sigma*sigma));
+        let v = Math.sin(2*Math.PI*freq*proj + phase)*env;
+        v += 0.25*randn();
+        p[y*PS+x]=v;
+      }
+    }
+    let m=0; for(let k=0;k<PD;k++) m+=p[k]; m/=PD;
+    let nrm=0; for(let k=0;k<PD;k++){ p[k]-=m; nrm+=p[k]*p[k]; }
+    nrm=Math.sqrt(nrm)||1;
+    for(let k=0;k<PD;k++) p[k]/=nrm;
+    return p;
+  }
+
+  function neighRadius(){ return Math.max(0.6, 5.0*Math.exp(-iter/4000)); }
+  function learnRate(){ return Math.max(0.01, 0.12*Math.exp(-iter/6000)); }
+
+  function step(){
+    const p = makePatch();
+    let best=0, bestDot=-1e9;
+    for(let i=0;i<N;i++){
+      const w=W[i]; let d=0;
+      for(let k=0;k<PD;k++) d+=w[k]*p[k];
+      if(d>bestDot){ bestDot=d; best=i; }
+    }
+    const r=neighRadius(), lr=learnRate();
+    const bx=best%G, by=(best/G)|0;
+    const r2=r*r;
+    for(let i=0;i<N;i++){
+      const ix=i%G, iy=(i/G)|0;
+      const dd=(ix-bx)*(ix-bx)+(iy-by)*(iy-by);
+      if(dd>9*r2) continue;
+      const h=Math.exp(-dd/(2*r2));
+      const eff=lr*h;
+      const w=W[i];
+      let nrm=0;
+      for(let k=0;k<PD;k++){ w[k]+=eff*(p[k]-w[k]); nrm+=w[k]*w[k]; }
+      nrm=Math.sqrt(nrm)||1;
+      for(let k=0;k<PD;k++) w[k]/=nrm;
+    }
+    iter++;
+  }
+
+  // Probe a unit with gratings at many orientations -> tuning curve.
+  const NA=36;
+  function tuningCurve(idx){
+    const w=W[idx];
+    const resp=new Float32Array(NA);
+    for(let a=0;a<NA;a++){
+      const theta=Math.PI*a/NA;
+      const ct=Math.cos(theta), st=Math.sin(theta);
+      let bestAbs=0;
+      for(let ph=0;ph<4;ph++){
+        const phase=ph*Math.PI/2;
+        const g=new Float32Array(PD);
+        let m=0;
+        for(let y=0;y<PS;y++)for(let x=0;x<PS;x++){
+          const dx=x-cx,dy=y-cy;
+          const proj=dx*ct+dy*st;
+          const env=Math.exp(-(dx*dx+dy*dy)/(2*9));
+          const v=Math.sin(2*Math.PI*0.4*proj+phase)*env;
+          g[y*PS+x]=v; m+=v;
+        }
+        m/=PD; let nrm=0;
+        for(let k=0;k<PD;k++){ g[k]-=m; nrm+=g[k]*g[k]; }
+        nrm=Math.sqrt(nrm)||1;
+        let d=0; for(let k=0;k<PD;k++) d+=w[k]*(g[k]/nrm);
+        bestAbs=Math.max(bestAbs,Math.abs(d));
+      }
+      resp[a]=bestAbs;
+    }
+    return resp;
+  }
+
+  function analyzeUnit(idx){
+    const r=tuningCurve(idx);
+    let sx=0, sy=0, sum=0, mx=0, mxa=0;
+    for(let a=0;a<NA;a++){
+      const ang=Math.PI*a/NA;
+      sx+=r[a]*Math.cos(2*ang); sy+=r[a]*Math.sin(2*ang); sum+=r[a];
+      if(r[a]>mx){ mx=r[a]; mxa=ang; }
+    }
+    const osi = sum>0 ? Math.sqrt(sx*sx+sy*sy)/sum : 0; // orientation selectivity
+    return {curve:r, pref:mxa, osi};
+  }
+
+  function refreshAnalysis(){
+    let s=0;
+    for(let i=0;i<N;i++){
+      const a=analyzeUnit(i);
+      prefAngle[i]=a.pref; sharpness[i]=a.osi; s+=a.osi;
+    }
+    return s/N;
+  }
+
+  const gridC=document.getElementById('grid'), gx=gridC.getContext('2d');
+  const tuneC=document.getElementById('tuning'), tx=tuneC.getContext('2d');
+
+  function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function drawGrid(){
+    const cell=gridC.width/G;
+    if(view==='rf'){
+      for(let i=0;i<N;i++){
+        const w=W[i];
+        let lo=1e9,hi=-1e9;
+        for(let k=0;k<PD;k++){ if(w[k]<lo)lo=w[k]; if(w[k]>hi)hi=w[k]; }
+        const rng=(hi-lo)||1;
+        const ix=i%G, iy=(i/G)|0;
+        const px=cell/PS;
+        for(let y=0;y<PS;y++)for(let x=0;x<PS;x++){
+          const v=(w[y*PS+x]-lo)/rng;
+          const g=Math.round(v*255);
+          gx.fillStyle='rgb('+g+','+g+','+g+')';
+          gx.fillRect(ix*cell+x*px, iy*cell+y*px, px+0.5, px+0.5);
+        }
+      }
+    } else {
+      for(let i=0;i<N;i++){
+        const ix=i%G, iy=(i/G)|0;
+        const hue=(prefAngle[i]/Math.PI)*360;
+        const light=30+sharpness[i]*45;
+        gx.fillStyle='hsl('+hue+',70%,'+light+'%)';
+        gx.fillRect(ix*cell, iy*cell, cell+0.5, cell+0.5);
+      }
+    }
+    const sx=selected%G, sy=(selected/G)|0;
+    gx.strokeStyle=cssVar('--color-text-info')||'#185FA5';
+    gx.lineWidth=2.5;
+    gx.strokeRect(sx*cell+1, sy*cell+1, cell-2, cell-2);
+  }
+
+  function drawTuning(){
+    const W2=tuneC.width, H2=tuneC.height, pad=28;
+    tx.clearRect(0,0,W2,H2);
+    const a=analyzeUnit(selected);
+    const r=a.curve;
+    let mx=0; for(let i=0;i<NA;i++) mx=Math.max(mx,r[i]);
+    mx=mx||1;
+    tx.strokeStyle=cssVar('--color-border-tertiary')||'#ccc';
+    tx.lineWidth=1;
+    tx.beginPath(); tx.moveTo(pad,H2-pad); tx.lineTo(W2-6,H2-pad); tx.stroke();
+    tx.beginPath(); tx.moveTo(pad,H2-pad); tx.lineTo(pad,6); tx.stroke();
+    tx.fillStyle=cssVar('--color-text-tertiary')||'#888';
+    tx.font='11px sans-serif';
+    tx.fillText('0°',pad-4,H2-pad+14);
+    tx.fillText('90°',(pad+W2-6)/2-8,H2-pad+14);
+    tx.fillText('180°',W2-28,H2-pad+14);
+    tx.fillText('response',pad-22,16);
+    tx.strokeStyle=cssVar('--color-text-info')||'#185FA5';
+    tx.lineWidth=2; tx.beginPath();
+    for(let i=0;i<NA;i++){
+      const px=pad+(i/(NA-1))*(W2-pad-6);
+      const py=(H2-pad)-(r[i]/mx)*(H2-pad-10);
+      if(i===0) tx.moveTo(px,py); else tx.lineTo(px,py);
+    }
+    tx.stroke();
+    const prefDeg=Math.round(a.pref*180/Math.PI);
+    const cap=document.getElementById('tuning-caption');
+    cap.innerHTML='Unit ('+(selected%G)+', '+((selected/G)|0)+') &middot; preferred orientation <strong>'+prefDeg+'°</strong> &middot; selectivity '+a.osi.toFixed(2)+'. Selectivity near 0 means it responds equally to all angles; higher means a sharper bell curve.';
+  }
+
+  function redraw(){ drawGrid(); drawTuning(); }
+
+  function updateStats(meanTune){
+    document.getElementById('stat-iter').textContent=iter.toLocaleString();
+    document.getElementById('stat-tune').textContent=(meanTune==null?'—':meanTune.toFixed(2));
+    document.getElementById('stat-radius').textContent=neighRadius().toFixed(1);
+  }
+
+  let raf=null;
+  function loop(){
+    if(!running) return;
+    const speed=+document.getElementById('speed').value;
+    const batch=speed*8;
+    for(let b=0;b<batch;b++) step();
+    const mt=refreshAnalysis();
+    redraw(); updateStats(mt);
+    raf=requestAnimationFrame(loop);
+  }
+
+  const runBtn=document.getElementById('run');
+  function setRunning(v){
+    running=v;
+    runBtn.innerHTML = v
+      ? '<i class="ti ti-player-pause" style="font-size:16px; vertical-align:-2px; margin-right:6px" aria-hidden="true"></i>Pause'
+      : '<i class="ti ti-player-play" style="font-size:16px; vertical-align:-2px; margin-right:6px" aria-hidden="true"></i>Start';
+    if(v) loop(); else if(raf) cancelAnimationFrame(raf);
+  }
+  runBtn.onclick=()=>setRunning(!running);
+  document.getElementById('reset').onclick=()=>{
+    setRunning(false); initWeights();
+    const mt=refreshAnalysis(); redraw(); updateStats(mt);
+  };
+
+  document.querySelectorAll('.vbtn').forEach(b=>{
+    b.onclick=()=>{
+      view=b.dataset.view;
+      document.querySelectorAll('.vbtn').forEach(x=>x.style.border='0.5px solid var(--color-border-secondary)');
+      b.style.border='2px solid var(--color-border-info)';
+      document.getElementById('grid-label').textContent =
+        view==='rf' ? 'Receptive fields — click any unit to probe it'
+                    : 'Orientation map — hue = preferred angle, brightness = selectivity';
+      redraw();
+    };
+  });
+
+  gridC.onclick=(e)=>{
+    const rect=gridC.getBoundingClientRect();
+    const cell=rect.width/G;
+    const ix=Math.min(G-1,Math.max(0,Math.floor((e.clientX-rect.left)/cell)));
+    const iy=Math.min(G-1,Math.max(0,Math.floor((e.clientY-rect.top)/cell)));
+    selected=iy*G+ix;
+    redraw();
+  };
+
+  initWeights();
+  const mt0=refreshAnalysis();
+  redraw(); updateStats(mt0);
+})();
+</script>
+</div>
+
+</main>
+<a class="__back" href="../index.html#doodles" style="position:fixed;left:14px;bottom:14px;z-index:9999;font:500 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;padding:9px 13px;border-radius:999px;background:rgba(20,20,20,.74);color:#fff;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Back to site</a>
+</body>
+</html>

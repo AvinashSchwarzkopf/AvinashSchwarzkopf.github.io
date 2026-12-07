@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergence: what can the rules tell you? — Avinash Schwarzkopf</title>
+<meta name="description" content="How much of a system's large-scale behavior can be predicted from its rules, and how much of the rules can be read back from the behavior? A study in one-dimensional cellular automata.">
+<meta property="og:image" content="https://avinashschwarzkopf.github.io/assets/img/emergence.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  #eca { width: 100%; height: 420px; image-rendering: pixelated; background: var(--card); }
+  .rulebook { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; padding: 14px 16px; border-top: 1px solid var(--rule); }
+  .rb { text-align: center; font: 400 10.5px/1 var(--mono); color: var(--muted); }
+  .rb .row { display: flex; gap: 2px; justify-content: center; margin-bottom: 2px; }
+  .rb i { width: 11px; height: 11px; border: 1px solid var(--rule); display: block; }
+  .rb i.on { background: var(--ink); border-color: var(--ink); }
+  .rb .out i { margin: 0 auto 4px; }
+  .rb .out i.on { background: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="nav scrolled" aria-label="Site">
+  <div class="wrap">
+    <a class="mark" href="../../index.html">Avinash Schwarzkopf</a>
+    <ul>
+      <li><a href="../../index.html#projects">Projects</a></li>
+      <li><a href="../../index.html#doodles">Doodles</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="article">
+  <div class="wrap">
+    <a class="back" href="../../index.html#projects">&larr; All projects</a>
+
+    <header>
+      <p class="eyebrow">Project &middot; In progress, since December 2026</p>
+      <h1>Emergence: what can the rules tell you?</h1>
+      <p class="standfirst">
+        Simple local rules can produce complicated large-scale behavior. How much of that behavior can you predict
+        from the rules alone? And going the other way, how much of the rules can you read off the behavior?
+      </p>
+    </header>
+
+    <section class="wide" aria-label="Cellular automaton explorer">
+      <div class="panel">
+        <div class="bar" id="rules" role="group" aria-label="Choose a rule">
+          <button class="chip" type="button" data-rule="140" aria-pressed="false">Rule 140</button>
+          <button class="chip" type="button" data-rule="18" aria-pressed="true">Rule 18</button>
+          <button class="chip" type="button" data-rule="54" aria-pressed="false">Rule 54</button>
+          <button class="chip" type="button" data-rule="62" aria-pressed="false">Rule 62</button>
+          <button class="chip" type="button" data-rule="110" aria-pressed="false">Rule 110</button>
+          <button class="chip" type="button" data-rule="30" aria-pressed="false">Rule 30</button>
+          <span class="spacer"></span>
+          <button class="chip" type="button" id="reseed">New random start</button>
+          <span class="readout">density <b id="dens">&ndash;</b></span>
+        </div>
+        <canvas id="eca" aria-label="Space-time diagram of the chosen cellular automaton. Time runs downward."></canvas>
+        <div class="rulebook" id="book" aria-hidden="true"></div>
+        <p class="note" id="note"></p>
+      </div>
+      <figcaption>Each row is the whole system at one moment, and time runs downward. Every cell looks at itself and its two neighbours and follows the eight-entry rule table above. Density is the fraction of cells that are on in the bottom rows.</figcaption>
+    </section>
+
+    <div class="prose">
+      <h2>The question</h2>
+      <p>
+        &ldquo;Emergence&rdquo; usually means behavior at the level of the whole that isn&rsquo;t obvious from the
+        parts. Some well-known impossibility results already say you can&rsquo;t <em>always</em> get from the rules to the
+        whole. Kari proved in 1994 that every non-trivial property of the long-run behavior of these systems is
+        undecidable, and Gu and colleagues showed in 2009 that some large-scale properties of physical lattices are too.
+        &ldquo;Not always&rdquo; leaves the practical question open: <em>when</em> can you?
+      </p>
+      <p>
+        I&rsquo;m studying this in the simplest setting where every quantity can be computed exactly:
+        <strong>one-dimensional cellular automata</strong>, rows of on/off cells that each update by looking only at
+        their neighbours. The large-scale quantity is the long-run density, meaning the fraction of cells that are on after the
+        system settles from a random start. I ask about information flowing in both directions:
+      </p>
+      <ul>
+        <li><strong>Upward:</strong> predict the long-run density from the rule alone, without simulating.</li>
+        <li><strong>Downward:</strong> watch the long-run behavior and try to recover the rule.</li>
+      </ul>
+
+      <h2>Upward: predictions can agree and still be wrong</h2>
+      <p>
+        The standard rules-only method is <em>local structure theory</em>, a 1987 hierarchy of approximations. Order 1 is
+        mean-field theory. Order <i>k</i> keeps track of every block of <i>k</i> neighbouring cells. The usual practice is to
+        raise <i>k</i> until the answers stop changing, then trust them. That practice can fail. Rule 62, for example,
+        gives about 0.665 at every order from 4 to 9, but its true density is 0.646. Often the wrong consensus is
+        <em>extinction</em>: the low orders all agree the pattern dies out when it actually survives.
+      </p>
+      <p>
+        <strong>The main result so far:</strong> for a large class of rules, the rule itself tells you exactly which order you need.
+        From the rule alone you can compute the &ldquo;grammar&rdquo; of the settled system, the list of short patterns
+        that can never appear once things have settled. If that list stops changing after a few steps, then the length of the
+        longest forbidden pattern, <i>K</i>, marks a cliff. Below order <i>K</i> the prediction is wrong, often badly.
+        At order <i>K</i> it becomes essentially exact.
+      </p>
+
+      <div class="stat-row">
+        <div class="stat"><b>32 / 34</b><span>elementary rules where the switch from wrong to right happens exactly at K (the other two are right earlier, by symmetry)</span></div>
+        <div class="stat"><b>154 / 155</b><span>radius-2 rules with error &le; 0.005 at K, down from 0.008&ndash;0.13 one order below</span></div>
+        <div class="stat"><b>168 / 168</b><span>radius-3 rules in a pre-registered, out-of-sample test</span></div>
+      </div>
+
+      <figure class="figure" style="max-width:none">
+        <img src="img/snap.png" width="1940" height="620" alt="Three panels plotting prediction error against order minus K for elementary, radius-2 and radius-3 rules. Error is about 0.1 below K and drops by 10 to 14 orders of magnitude at K." loading="lazy">
+        <figcaption>Error of the rules-only prediction against how far its order is from K, which is computed from the rule alone. Every line falls off a cliff at K or just after it.</figcaption>
+      </figure>
+
+      <p>
+        Why does it work? The approximation builds long stretches by chaining short blocks together. If every forbidden
+        pattern is shorter than the blocks, the chaining can never create one, so the prediction stays on the true
+        attractor. If the blocks are too short, probability leaks onto patterns the real system never produces, and
+        the prediction drifts somewhere wrong. A surprise: the settled states have correlations of unbounded length,
+        yet a finite-order method still gets their density exactly right. You don&rsquo;t need the micro-level
+        statistics right to get the macro-level quantity right.
+      </p>
+
+      <h2>Downward: what the long run hides</h2>
+      <p>
+        Going the other way, watching typical long-run behavior reveals surprisingly little about the rule. For the well-behaved
+        radius-2 rules, the long run shows only a median of <strong>7 of the 32</strong> entries in the rule table. The
+        rest are never exercised once the system has settled. For 37 of the 54 elementary rules whose grammar never
+        settles, I certified a gap between what the attractor allows and what typical long-run states actually show.
+      </p>
+
+      <h2>Why both directions fail together</h2>
+      <p>
+        The hard cases are the same in both directions. They are rules whose relaxation never finishes: domain walls
+        that keep coarsening (rule 18), defects that annihilate slowly (rule 54), or a frozen mosaic whose final makeup
+        was decided by early collisions (rule 62). In those systems the long-run state depends on <em>history</em>, not on
+        any local balance the rules could tell you about. For rules 140 and 172 I&rsquo;ve made that &ldquo;frozen
+        history&rdquo; exact, with parts of the proofs checked in the Lean theorem prover.
+      </p>
+      <p>
+        Computational universality, which motivates a lot of the interest in emergence, turns out to be a separate axis.
+        Some universal rules are fully transparent in both of these senses.
+      </p>
+
+      <div class="callout">
+        <p><strong>Beyond one dimension.</strong> The same problem shows up in Conway&rsquo;s Game of Life. Mean-field theory,
+        working from the rules, predicts a density of 0.37. A large simulation settles near 0.03, scattered blocks and blinkers
+        left over from a long history of collisions.</p>
+      </div>
+      <figure class="figure">
+        <img src="img/life.png" width="1560" height="600" alt="Left: the fraction of live cells in a Game of Life simulation falls from 0.3 to about 0.03 over thousands of steps, far below the mean-field prediction of 0.37. Right: the sparse final state of scattered small patterns." loading="lazy">
+      </figure>
+
+      <h2>Status</h2>
+      <p>
+        This is ongoing. A paper draft is in progress, and the open question I find most interesting is whether any cellular automaton
+        has a &ldquo;bulk&rdquo; version of the failure, with fixed-width statistics that no finite order of the method can reach.
+        Rule 110&rsquo;s errors are still falling at order 20. If you&rsquo;d like to talk about it, email me at
+        <a href="mailto:avinashschwarzkopf@berkeley.edu?subject=Emergence%20project">avinashschwarzkopf@berkeley.edu</a>.
+      </p>
+
+      <h3>References</h3>
+      <ul class="ref-list">
+        <li>Anderson, P. W. (1972). More is different. <em>Science</em>.</li>
+        <li>Gutowitz, H. A., Victor, J. D., &amp; Knight, B. W. (1987). Local structure theory for cellular automata. <em>Physica D</em>.</li>
+        <li>Kari, J. (1994). Rice&rsquo;s theorem for the limit sets of cellular automata. <em>Theoretical Computer Science</em>.</li>
+        <li>Israeli, N., &amp; Goldenfeld, N. (2004). Computational irreducibility and the predictability of complex physical systems. <em>Physical Review Letters</em>.</li>
+        <li>Gu, M., Weedbrook, C., Perales, &Aacute;., &amp; Nielsen, M. A. (2009). More really is different. <em>Physica D</em>.</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:56px"><a class="more" href="../../index.html#projects"><span class="arr">&larr;</span> Back to all projects</a></p>
+  </div>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <p class="eyebrow" style="margin-bottom:14px">Get in touch</p>
+    <h2><a href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a></h2>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var NOTES = {
+    140: '<b>Rule 140: frozen history.</b> The system freezes almost immediately, and the final state is a fixed local function of the start. Simple enough to prove exactly what any rules-only prediction gets right and wrong.',
+    18:  '<b>Rule 18: coarsening.</b> Patches of the same background pattern grow and their boundaries wander and annihilate, forever. The relaxation never finishes, and that is the source of the trouble.',
+    54:  '<b>Rule 54: slow annihilation.</b> Particle-like defects travel and collide, slowly thinning out. Its density was still drifting after 60,000 steps.',
+    62:  '<b>Rule 62: confidently wrong.</b> Rules-only predictions at orders 4&ndash;9 all agree on about 0.665. The truth is 0.646. The system freezes into a mosaic whose make-up depends on its early history.',
+    110: '<b>Rule 110: computationally universal.</b> Gliders on a periodic background can carry out any computation. Its prediction errors are still falling at order 20.',
+    30:  '<b>Rule 30: chaos.</b> Looks random, yet its density is easy to predict. It is surjective, so the long run reveals the whole rule. Complicated-looking and transparent are different things.'
+  };
+  var canvas = document.getElementById('eca'), ctx = canvas.getContext('2d');
+  var book = document.getElementById('book'), note = document.getElementById('note'), densEl = document.getElementById('dens');
+  var rule = 18, CELL = 3, seedRow = null;
+
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function newSeed(cols) {
+    seedRow = new Uint8Array(cols);
+    for (var i = 0; i < cols; i++) seedRow[i] = Math.random() < 0.5 ? 1 : 0;
+  }
+
+  function draw() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    CELL = w < 600 ? 2 : 3;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL);
+    if (!seedRow || seedRow.length !== cols) newSeed(cols);
+    ctx.fillStyle = cssVar('--card'); ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = cssVar('--ink');
+    var r = seedRow, on = 0, cnt = 0;
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) if (r[x]) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      if (y >= rows - 20) { for (x = 0; x < cols; x++) on += r[x]; cnt += cols; }
+      var nx = new Uint8Array(cols);
+      for (x = 0; x < cols; x++) {
+        var idx = (r[(x - 1 + cols) % cols] << 2) | (r[x] << 1) | r[(x + 1) % cols];
+        nx[x] = (rule >> idx) & 1;
+      }
+      r = nx;
+    }
+    densEl.textContent = (on / cnt).toFixed(3);
+  }
+
+  function drawBook() {
+    var html = '';
+    for (var i = 7; i >= 0; i--) {
+      var bits = [(i >> 2) & 1, (i >> 1) & 1, i & 1], out = (rule >> i) & 1;
+      html += '<div class="rb"><div class="row">' + bits.map(function (b) { return '<i class="' + (b ? 'on' : '') + '"></i>'; }).join('') +
+        '</div><div class="out"><i class="' + (out ? 'on' : '') + '"></i></div></div>';
+    }
+    book.innerHTML = html + '<div class="rb" style="align-self:center;margin-left:8px;text-align:left">rule ' + rule + ' = ' + rule.toString(2).padStart(8, '0') + ' in binary</div>';
+  }
+
+  function select(r) {
+    rule = r;
+    document.querySelectorAll('#rules [data-rule]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.rule === r));
+    });
+    note.innerHTML = NOTES[r] || '';
+    drawBook(); draw();
+  }
+
+  document.querySelectorAll('#rules [data-rule]').forEach(function (b) {
+    b.addEventListener('click', function () { select(+b.dataset.rule); });
+  });
+  document.getElementById('reseed').addEventListener('click', function () { seedRow = null; draw(); });
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(draw, 120); });
+  select(18);
+})();
+</script>
+</body>
+</html>

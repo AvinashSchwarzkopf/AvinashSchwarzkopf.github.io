@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avinash Schwarzkopf — Research</title>
-<meta name="description" content="Behavioral researcher. Study design, primary data collection, and quantitative modeling of how people learn.">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Cognitive science researcher at UC Berkeley. How concepts are induced and represented, how structure emerges from simple rules, and how agents can navigate tasks as spaces.">
 <link rel="canonical" href="https://avinashschwarzkopf.github.io/">
-
-<!-- Open Graph (also helps link previews, which indirectly boosts CTR/discovery) -->
 <meta property="og:title" content="Avinash Schwarzkopf — Research">
-<meta property="og:description" content="Behavioral researcher. Study design, primary data collection, and quantitative modeling of how people learn.">
+<meta property="og:description" content="Cognitive science researcher at UC Berkeley. Concept learning, emergence, and spatial representations of tasks.">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://avinashschwarzkopf.github.io/">
-
-<!-- Structured data: tells Google this page = a Person named Avinash Schwarzkopf -->
+<meta property="og:image" content="https://avinashschwarzkopf.github.io/assets/img/portrait.jpg">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -22,79 +24,363 @@
   "name": "Avinash Schwarzkopf",
   "url": "https://avinashschwarzkopf.github.io",
   "jobTitle": "Cognitive Science researcher",
-  "affiliation": {
-    "@type": "Organization",
-    "name": "UC Berkeley"
-  },
+  "affiliation": { "@type": "Organization", "name": "UC Berkeley" },
   "email": "avinashschwarzkopf@berkeley.edu"
 }
 </script>
 </head>
 <body>
 
-<nav class="nav no-name">
+<nav class="nav" aria-label="Sections">
   <div class="wrap">
+    <a class="mark" href="#top">Avinash Schwarzkopf</a>
     <ul>
-      <li><a class="link" href="/" aria-current="page">Research</a></li>
-      <li><a class="link" href="/track/">Track</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li class="hide-sm"><a href="#publications">Publications</a></li>
+      <li><a href="#doodles">Doodles</a></li>
+      <li><a href="#track">Track</a></li>
+      <li class="hide-sm"><a href="#contact">Contact</a></li>
     </ul>
   </div>
 </nav>
 
-<main>
+<main id="top">
+
+<!-- ============================================================ intro -->
+<header class="hero">
+  <canvas class="ca-band" id="ca-band" aria-hidden="true"></canvas>
   <div class="wrap">
-
-  <h1 class="page-title">Avinash Schwarzkopf</h1>
-
-  <div class="intro-row">
-    <figure class="research-photo">
-      <img src="images/fieldwork/solo-riverbank-bolivia.jpg"
-           alt="Avinash standing on a riverbank in the Bolivian Amazon." loading="lazy">
-      <figcaption>In the field in Bolivia!</figcaption>
-    </figure>
-    <div class="intro-text">
-      <p class="lede">
-        I&rsquo;m a Cognitive Science undergraduate and honors candidate at UC Berkeley, working
-        under Steve Piantadosi at the Computation and Language Lab. My work centers on how
-        concepts are induced and represented in learners, and how we can use these
-        representations to understand and predict learning behavior. I&rsquo;m interested in
-        the interplay between information and its representations, including how
-        representations emerge from observation.
-      </p>
-      <p class="lede">Outside of my research I&rsquo;m a sprint coach and writer.</p>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Cognitive Science &middot; UC Berkeley</p>
+        <h1><span>Avinash</span> <span>Schwarzkopf</span></h1>
+        <p class="lede">
+          I&rsquo;m a Cognitive Science undergraduate and honors candidate at UC Berkeley, working
+          under Steve Piantadosi at the Computation and Language Lab. My work centers on how
+          concepts are induced and represented in learners, and how we can use these
+          representations to understand and predict learning behavior. I&rsquo;m interested in
+          the interplay between information and its representations, including how
+          representations emerge from observation.
+        </p>
+        <p class="lede">Outside of my research I&rsquo;m a sprinter and writer.</p>
+        <div class="hero-links">
+          <a class="btn primary" href="#projects">See projects</a>
+          <a class="btn" href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/img/portrait.jpg" width="480" height="600" alt="Portrait of Avinash Schwarzkopf in a navy suit.">
+      </figure>
     </div>
   </div>
+</header>
 
-  <div class="current-research">
-    <h2 class="section-title">Research</h2>
+<!-- ============================================================ projects -->
+<section class="section" id="projects" aria-labelledby="projects-h">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">01 &mdash; Projects</span>
+      <div>
+        <h2 id="projects-h">What I&rsquo;m working on</h2>
+      </div>
+    </div>
 
-    <ul class="project-list">
-      <li class="project-item">
-        <p class="project-title">Using Finite State Machines to predict learning patterns</p>
-        <p>Can we use a more fundamental computational measure of logical complexity to predict learning outcomes?</p>
+    <ol class="timeline">
+
+      <!-- Overhypothesis -->
+      <li class="project is-live">
+        <div class="when"><span class="date live">In progress</span><span class="sub">Piantadosi Lab</span></div>
+        <article class="card">
+          <figure class="fig">
+            <svg viewBox="0 0 400 300" role="img" aria-labelledby="oh-t">
+              <title id="oh-t">A lambda above four identical tree shapes: one abstract rule that generates the same structure for every case.</title>
+              <rect width="400" height="300" fill="var(--paper-2)"/>
+              <g stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 4"><line x1="200" y1="72" x2="54" y2="114"/><line x1="200" y1="72" x2="146" y2="114"/><line x1="200" y1="72" x2="238" y2="114"/><line x1="200" y1="72" x2="330" y2="114"/></g>
+              <text x="200" y="62" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="44" font-style="italic" fill="var(--ink)">&#955;</text>
+              <g stroke="var(--ink-2)" stroke-width="1.4"><line x1="54" y1="122" x2="24" y2="156"/><line x1="54" y1="122" x2="54" y2="156"/><line x1="54" y1="122" x2="84" y2="156"/><line x1="84" y1="156" x2="84" y2="190"/><line x1="84" y1="190" x2="68" y2="224"/><line x1="84" y1="190" x2="100" y2="224"/><line x1="100" y1="224" x2="100" y2="252"/><line x1="146" y1="122" x2="116" y2="156"/><line x1="146" y1="122" x2="146" y2="156"/><line x1="146" y1="122" x2="176" y2="156"/><line x1="176" y1="156" x2="176" y2="190"/><line x1="176" y1="190" x2="160" y2="224"/><line x1="176" y1="190" x2="192" y2="224"/><line x1="192" y1="224" x2="192" y2="252"/><line x1="238" y1="122" x2="208" y2="156"/><line x1="238" y1="122" x2="238" y2="156"/><line x1="238" y1="122" x2="268" y2="156"/><line x1="268" y1="156" x2="268" y2="190"/><line x1="268" y1="190" x2="252" y2="224"/><line x1="268" y1="190" x2="284" y2="224"/><line x1="284" y1="224" x2="284" y2="252"/><line x1="330" y1="122" x2="300" y2="156"/><line x1="330" y1="122" x2="330" y2="156"/><line x1="330" y1="122" x2="360" y2="156"/><line x1="360" y1="156" x2="360" y2="190"/><line x1="360" y1="190" x2="344" y2="224"/><line x1="360" y1="190" x2="376" y2="224"/><line x1="376" y1="224" x2="376" y2="252"/></g>
+              <g stroke-width="1.4"><circle cx="54" cy="122" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="24" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="54" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="84" cy="156" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="84" cy="190" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="68" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="100" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="100" cy="252" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="146" cy="122" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="116" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="146" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="176" cy="156" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="176" cy="190" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="160" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="192" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="192" cy="252" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="238" cy="122" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="208" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="238" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="268" cy="156" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="268" cy="190" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="252" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="284" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="284" cy="252" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="330" cy="122" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="300" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="330" cy="156" r="5.5" fill="var(--accent)" stroke="var(--accent)"/><circle cx="360" cy="156" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="360" cy="190" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="344" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="376" cy="224" r="5.5" fill="var(--card)" stroke="var(--ink-2)"/><circle cx="376" cy="252" r="5.5" fill="var(--accent)" stroke="var(--accent)"/></g>
+            </svg>
+          </figure>
+          <div class="body">
+            <h3>Overhypothesis formation</h3>
+            <ul class="tags"><li>Language of thought</li><li>Concept learning</li></ul>
+            <p>Using a language of thought system to model how learners form rules-about-rules, or overhypotheses.</p>
+            <div class="foot">
+              <p class="lab-note">Lab research, in progress. To hear more, email me at <a href="mailto:avinashschwarzkopf@berkeley.edu?subject=Overhypothesis%20formation">avinashschwarzkopf@berkeley.edu</a>.</p>
+            </div>
+          </div>
+        </article>
       </li>
-      <li class="project-item">
-        <p class="project-title">Overhypothesis formation</p>
-        <p>Using a language of thought system to model how learners form rules-about-rules, or overhypothesis.</p>
+
+      <!-- Emergence -->
+      <li class="project is-live">
+        <div class="when"><span class="date live">In progress</span><span class="sub">since Dec 2026</span></div>
+        <article class="card">
+          <a class="fig" href="projects/emergence/index.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/img/emergence.png" width="1600" height="1200" alt="" loading="lazy">
+          </a>
+          <div class="body">
+            <h3><a href="projects/emergence/index.html">Emergence: what can the rules tell you?</a></h3>
+            <ul class="tags"><li>Cellular automata</li><li>Prediction</li><li>Formal proofs</li></ul>
+            <p>
+              If you know the rule every cell follows, how much of the large-scale behavior can you predict
+              without running the system? And if you only watch the large-scale behavior, how much of the rule
+              can you recover? Using one-dimensional cellular automata, I&rsquo;m mapping where each direction
+              works. For a large class of rules, the rule itself says exactly how much local structure a prediction
+              needs. Below that point, predictions can agree with each other and still be wrong.
+            </p>
+            <div class="foot"><a class="more" href="projects/emergence/index.html">Read more <span class="arr">&rarr;</span></a></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Klotski -->
+      <li class="project">
+        <div class="when"><time datetime="2026-06">June 2026</time></div>
+        <article class="card">
+          <a class="fig" href="projects/klotski/index.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/img/klotski.jpg" width="1600" height="1200" alt="" loading="lazy">
+          </a>
+          <div class="body">
+            <h3><a href="projects/klotski/index.html">Solving Klotski by walking through it</a></h3>
+            <ul class="tags"><li>Cognitive maps</li><li>Planning</li><li>Graphs</li></ul>
+            <p>
+              Inspired by <a href="https://www.youtube.com/@2swap" target="_blank" rel="noopener">2swap&rsquo;s</a> video
+              on Klotski&rsquo;s state space, I mapped all 25,955 positions of the sliding-block puzzle as a graph.
+              My contribution was to treat that graph as a <em>place</em>. I laid it out in 3D space, then let an agent
+              solve the puzzle by navigating it. Borrowing from the hippocampal navigation literature, the agent imagines
+              short paths ahead and heads toward the goal, the way an animal plans through a map rather than reasoning
+              about puzzle pieces. Next steps would be trying different numbers of dimensions to see how the
+              efficacy of the agent changes.
+            </p>
+            <div class="foot"><a class="more" href="projects/klotski/index.html">Read more and watch it run <span class="arr">&rarr;</span></a></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Bolivia -->
+      <li class="project">
+        <div class="when"><time datetime="2025-07">July 2025</time></div>
+        <article class="card">
+          <div class="mosaic" data-gallery="bolivia">
+            <button type="button" data-src="assets/img/bolivia/river.jpg" data-caption="The river, from the bank." aria-label="Open photo: the river">
+              <img src="assets/img/bolivia/river.jpg" alt="A wide brown river under a blue sky with tall white clouds, lined by dense forest." loading="lazy">
+            </button>
+            <button type="button" data-src="assets/img/bolivia/howlers.mp4" data-poster="assets/img/bolivia/howlers.jpg" data-type="video" data-caption="Red howler monkeys in the canopy." aria-label="Play video: howler monkeys">
+              <img src="assets/img/bolivia/howlers.jpg" alt="A red howler monkey climbing through the forest canopy." loading="lazy">
+              <span class="badge">&#9654; Video</span>
+            </button>
+            <button type="button" data-src="assets/img/bolivia/parrot.jpg" data-caption="A visitor during a study session in the schoolhouse." aria-label="Open photo: parrot in the schoolhouse">
+              <img src="assets/img/bolivia/parrot.jpg" alt="Avinash smiling at a desk in a schoolhouse with a green parrot perched on his hand." loading="lazy">
+              <span class="badge">4 photos</span>
+            </button>
+            <button type="button" hidden data-src="assets/img/bolivia/riverbank.jpg" data-caption="On a dry riverbank, Bolivian Amazon." aria-label="Open photo: riverbank"></button>
+          </div>
+          <div class="body">
+            <h3>Fieldwork in the Bolivian Amazon</h3>
+            <ul class="tags"><li>Field research</li><li>Cross-cultural</li></ul>
+            <p>
+              Field research in the Bolivian Amazon, running a concept-learning study with indigenous Amazonian
+              children and adults. The results became the working paper listed under
+              <a href="#publications">Publications</a>. These are some of my photos from the trip.
+            </p>
+            <div class="foot"><button class="more" type="button" data-open-gallery="bolivia">View photos <span class="arr">&rarr;</span></button></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- FSM -->
+      <li class="project">
+        <div class="when"><time datetime="2024-06">June 2024</time><span class="sub">Piantadosi Lab</span></div>
+        <article class="card">
+          <figure class="fig">
+            <svg viewBox="0 0 400 300" role="img" aria-labelledby="fsm-t">
+              <title id="fsm-t">A finite state machine for the concept "x AND y". From the start state, reading 1 then 1 reaches the accepting state; reading a 0 at any point falls into a rejecting state.</title>
+              <defs>
+                <marker id="fsm-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker>
+              </defs>
+              <rect width="400" height="300" fill="var(--paper-2)"/>
+              <g fill="none" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#fsm-ar)">
+                <path d="M14 130 L42 130"/>
+                <path d="M98 130 L170 130"/>
+                <path d="M228 130 L298 130"/>
+                <path d="M88 151 L178 214"/>
+                <path d="M200 158 L200 196"/>
+                <path d="M223 214 C262 196 262 252 225 236"/>
+              </g>
+              <g font-family="JetBrains Mono, Menlo, monospace" font-size="15" fill="var(--accent)" text-anchor="middle">
+                <text x="134" y="122">1</text>
+                <text x="263" y="122">1</text>
+                <text x="124" y="196">0</text>
+                <text x="211" y="182">0</text>
+                <text x="282" y="230" font-size="13">0, 1</text>
+              </g>
+              <g stroke="var(--ink)" stroke-width="1.8" fill="var(--card)">
+                <circle cx="70" cy="130" r="28"/>
+                <circle cx="200" cy="130" r="28"/>
+                <circle cx="328" cy="130" r="28"/>
+                <circle cx="328" cy="130" r="22" fill="none"/>
+                <circle cx="200" cy="222" r="26"/>
+              </g>
+            </svg>
+          </figure>
+          <div class="body">
+            <h3>Using finite state machines to predict learning patterns</h3>
+            <ul class="tags"><li>Logical complexity</li><li>Automata</li><li>Learning</li></ul>
+            <p>Can we use a more fundamental computational measure of logical complexity to predict learning outcomes?</p>
+            <div class="foot">
+              <p class="lab-note">Lab research. To hear more, email me at <a href="mailto:avinashschwarzkopf@berkeley.edu?subject=Finite%20state%20machines%20project">avinashschwarzkopf@berkeley.edu</a>.</p>
+            </div>
+          </div>
+        </article>
+      </li>
+
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ publications -->
+<section class="section" id="publications" aria-labelledby="pubs-h">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">02 &mdash; Publications</span>
+      <h2 id="pubs-h">Publications</h2>
+    </div>
+    <ul class="pubs">
+      <li class="pub">
+        <span class="status">Working paper</span>
+        <div>
+          <p class="title">Evidence of induction by overhypothesis among indigenous Amazonian children and adults</p>
+          <p class="authors">Zheng S., Sarmiento C., <strong>Schwarzkopf A.</strong>, Morales G., Xu A., Piantadosi S., Xu F.</p>
+        </div>
       </li>
     </ul>
   </div>
+</section>
 
-  <h2 class="section-title">Publications</h2>
-  <p>
-    Zheng S., Sarmiento C., <strong>Schwarzkopf A.</strong>, Morales G., Xu A.,
-    Piantadosi S., Xu F. &ldquo;Evidence of induction by overhypothesis among indigenous
-    Amazonian children and adults.&rdquo; Working paper.
-  </p>
-
+<!-- ============================================================ doodles -->
+<section class="section" id="doodles" aria-labelledby="doodles-h">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">03 &mdash; Doodles</span>
+      <div>
+        <h2 id="doodles-h">Doodles</h2>
+        <p style="margin-top:12px">These aren&rsquo;t new ideas. They&rsquo;re things I thought were cool and wanted to rebuild myself to see how they work. Each one runs in your browser.</p>
+      </div>
+    </div>
+    <ul class="doodles">
+      <li class="doodle">
+        <a href="doodles/game-of-life.html">
+          <div class="thumb"><img src="assets/img/doodles/game-of-life.jpg" width="800" height="600" alt="A Game of Life grid with glowing live cells and faded trails." loading="lazy"></div>
+          <div class="txt">
+            <h3>Game of Life</h3>
+            <p>Conway&rsquo;s cellular automaton. Draw on the grid, drop in patterns, and watch three rules make gliders and oscillators.</p>
+            <span class="go">Play &rarr;</span>
+          </div>
+        </a>
+      </li>
+      <li class="doodle">
+        <a href="doodles/murmuration.html">
+          <div class="thumb"><img src="assets/img/doodles/murmuration.jpg" width="800" height="600" alt="A flock of small dark birds forming swirling clumps against a pale sky." loading="lazy"></div>
+          <div class="txt">
+            <h3>Murmuration</h3>
+            <p>A 3D boids flock. Each bird only steers by separation, alignment, and cohesion, and the swirling shapes come from that.</p>
+            <span class="go">Play &rarr;</span>
+          </div>
+        </a>
+      </li>
+      <li class="doodle">
+        <a href="doodles/v1-orientation-maps.html">
+          <div class="thumb"><img src="assets/img/doodles/v1-orientation-maps.jpg" width="800" height="600" alt="A rainbow orientation map beside a column of striped receptive fields." loading="lazy"></div>
+          <div class="txt">
+            <h3>Visual cortex from scratch</h3>
+            <p>A self-organizing map trained on image patches. Its units become edge detectors and arrange themselves into V1-like orientation maps.</p>
+            <span class="go">Play &rarr;</span>
+          </div>
+        </a>
+      </li>
+      <li class="doodle">
+        <a href="doodles/neural-drift.html">
+          <div class="thumb"><img src="assets/img/doodles/neural-drift.jpg" width="800" height="600" alt="A 3D plot of colored points in neural state space, grouped by recording day rather than by reach target." loading="lazy"></div>
+          <div class="txt">
+            <h3>Neural drift</h3>
+            <p>I tried to find reach structure that stays stable across days in a human brain-computer interface dataset (FALCON&nbsp;H1). It mostly didn&rsquo;t work. Decoding reached 28&ndash;29% on 8 targets (chance is 12.5%), and the points group by day, not by target. Neural data is noisy.</p>
+            <span class="go">Explore &rarr;</span>
+          </div>
+        </a>
+      </li>
+    </ul>
   </div>
+</section>
+
+<!-- ============================================================ track -->
+<section class="section" id="track" aria-labelledby="track-h">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="num">04 &mdash; Track</span>
+      <div>
+        <h2 id="track-h">Track</h2>
+      </div>
+    </div>
+
+    <figure class="track-banner">
+      <img src="images/track/team-victory-lap.jpg" width="1200" height="510" alt="Avinash leading a Cal track and field victory lap with teammates behind him." loading="lazy">
+    </figure>
+
+    <div class="track-grid">
+      <div class="track-copy">
+        <p>
+          After running distance in high school, I walked on to the Cal track and field team in spring 2024 as a
+          400m and 200m specialist. I helped organize the team&rsquo;s involvement in community events like
+          Go Girls, Go Bears, Go Play and E-Track. After a breakout sophomore season I was named team captain in the
+          fall of my junior year. I later left the team to focus on my research and personal life.
+        </p>
+      </div>
+      <div>
+        <ul class="prs" aria-label="Personal bests">
+          <li><span class="ev">100m</span><span class="t">10.67</span><span class="where">130th Big Meet &middot; May 3, 2025</span></li>
+          <li><span class="ev">200m</span><span class="t">21.20</span><span class="where">Sac State Hornet Invitational &middot; Mar 21, 2025</span></li>
+          <li><span class="ev">400m</span><span class="t">48.55</span><span class="where">Brutus Hamilton &middot; Apr 5, 2025</span></li>
+        </ul>
+        <div class="clips">
+          <button class="clip" type="button" data-video="video/100m.mp4" data-caption="100m &mdash; 130th Big Meet, May 3, 2025">
+            <img src="images/track/100m-thumb.jpg" alt="Avinash sprinting down the home stretch of the 100m at the 130th Big Meet." loading="lazy">
+            <span class="play" aria-hidden="true"></span>
+            <span class="cap">100m &middot; Big Meet</span>
+          </button>
+          <button class="clip" type="button" data-video="video/200m.mp4" data-caption="200m &mdash; Mt. SAC, April 18, 2025">
+            <img src="images/track/200m-thumb.jpg" alt="Avinash sprinting to the finish of the 200m at Mt. SAC." loading="lazy">
+            <span class="play" aria-hidden="true"></span>
+            <span class="cap">200m &middot; Mt. SAC</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer>
+<!-- ============================================================ footer -->
+<footer class="footer" id="contact">
   <div class="wrap">
-    <p class="meta">For questions about my research, contact me at <a href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a>.</p>
+    <p class="eyebrow" style="margin-bottom:14px">Get in touch</p>
+    <h2><a href="mailto:avinashschwarzkopf@berkeley.edu">avinashschwarzkopf@berkeley.edu</a></h2>
+    <p style="color:var(--muted);max-width:36em;margin:0">For questions about my research or lab projects.</p>
+    <div class="meta"><span>&copy; <span id="yr">2026</span> Avinash Schwarzkopf</span><span>Rule 110, drawn live at the top of this page</span></div>
   </div>
 </footer>
 
+<dialog class="lightbox" id="lightbox" aria-label="Media viewer">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <button class="nav-btn prev" type="button" aria-label="Previous">&larr;</button>
+  <button class="nav-btn next" type="button" aria-label="Next">&rarr;</button>
+  <div class="stage">
+    <div class="media"></div>
+    <p class="caption"></p>
+  </div>
+</dialog>
+
+<script src="assets/js/site.js"></script>
 </body>
 </html>

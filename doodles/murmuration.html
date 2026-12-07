@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3D Murmuration — Boids</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden; }
+  #canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: fixed; top: 12px; left: 14px;
+    font: 12px/1.5 -apple-system, Segoe UI, Roboto, sans-serif;
+    color: #333; user-select: none;
+  }
+  #hud b { color: #000; }
+  #panel {
+    position: fixed; top: 12px; right: 14px;
+    font: 12px/1.6 -apple-system, Segoe UI, Roboto, sans-serif;
+    color: #333; background: rgba(255,255,255,0.85);
+    border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px;
+    user-select: none; width: 190px;
+  }
+  #panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #panel input[type=range] { width: 100px; }
+  #panel .val { color: #000; min-width: 30px; text-align: right; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="hud">
+  <b>3D Murmuration</b> — boids flocking<br />
+  drag to orbit · scroll to zoom
+</div>
+<div id="panel">
+  <label>Birds <span class="val" id="vN">400</span></label>
+  <input id="N" type="range" min="50" max="1200" step="50" value="400" />
+  <label>Separation <span class="val" id="vSep">1.6</span></label>
+  <input id="sep" type="range" min="0" max="3" step="0.1" value="1.6" />
+  <label>Alignment <span class="val" id="vAli">1.0</span></label>
+  <input id="ali" type="range" min="0" max="3" step="0.1" value="1.0" />
+  <label>Cohesion <span class="val" id="vCoh">0.9</span></label>
+  <input id="coh" type="range" min="0" max="3" step="0.1" value="0.9" />
+</div>
+
+<!-- Three.js + OrbitControls via import map (CDN, no build step needed) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------------------------------------------------------------------------
+// Scene setup
+// ---------------------------------------------------------------------------
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 10000);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+// Visible wireframe border marking the cube the flock lives in.
+function addBorder(bound) {
+  const box = new THREE.BoxGeometry(bound * 2, bound * 2, bound * 2);
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(box),
+    new THREE.LineBasicMaterial({ color: 0x888888 })
+  );
+  scene.add(edges);
+}
+
+// Pull the camera back so the whole cube fills the viewport.
+function frameCube(bound) {
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const fitH = bound / Math.tan(vfov / 2);
+  const fitW = fitH / camera.aspect;
+  const dist = Math.max(fitH, fitW) * 1.15 + bound;  // + depth of the cube
+  camera.position.set(0, bound * 0.25, dist);
+  camera.lookAt(0, 0, 0);
+  controls.update();
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  frameCube(BOUND);
+});
+
+// ---------------------------------------------------------------------------
+// Simulation parameters
+// ---------------------------------------------------------------------------
+// BOUND is the half-size of the cube the birds live in. MARGIN is a wide soft
+// buffer near each face where birds are steered back inward, so they almost
+// never reach the actual edge.
+const BOUND = 240;
+const MARGIN = 150;         // wide margin => a long, gentle turn zone before the wall
+const TURN = 0.5;           // peak inward steer (reached only deep in the margin)
+
+const PERCEPTION = 500;     // spans the whole volume => every bird sees the rest, so the flock stays as one
+const SEPARATION = 9;       // radius for separation (smaller)
+const MAX_SPEED = 1.8;
+const MIN_SPEED = 0.9;
+const MAX_FORCE = 0.05;     // per-step steering cap (turning agility)
+
+let W_SEP = 1.6, W_ALI = 1.0, W_COH = 0.9;
+
+// ---------------------------------------------------------------------------
+// Boid state (flat typed arrays for speed)
+// ---------------------------------------------------------------------------
+let N = 400;
+let pos, vel, points, geometry;
+
+function initBoids(n) {
+  N = n;
+  pos = new Float32Array(N * 3);
+  vel = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const k = i * 3;
+    pos[k]     = (Math.random() * 2 - 1) * BOUND * 0.5;
+    pos[k + 1] = (Math.random() * 2 - 1) * BOUND * 0.5;
+    pos[k + 2] = (Math.random() * 2 - 1) * BOUND * 0.5;
+    // random unit heading * cruising speed
+    let vx = Math.random() * 2 - 1, vy = Math.random() * 2 - 1, vz = Math.random() * 2 - 1;
+    const m = Math.hypot(vx, vy, vz) || 1;
+    const s = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
+    vel[k] = vx / m * s; vel[k + 1] = vy / m * s; vel[k + 2] = vz / m * s;
+  }
+
+  if (points) { scene.remove(points); geometry.dispose(); }
+  geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const material = new THREE.PointsMaterial({ color: 0x2277ff, size: 5.5, sizeAttenuation: true });
+  points = new THREE.Points(geometry, material);
+  scene.add(points);
+}
+
+// ---------------------------------------------------------------------------
+// Boids update. O(N^2) neighbor scan; fine into the low thousands.
+// ---------------------------------------------------------------------------
+const P2 = PERCEPTION * PERCEPTION;
+const S2 = SEPARATION * SEPARATION;
+
+function step() {
+  for (let i = 0; i < N; i++) {
+    const ki = i * 3;
+    const px = pos[ki], py = pos[ki + 1], pz = pos[ki + 2];
+    const vx = vel[ki], vy = vel[ki + 1], vz = vel[ki + 2];
+
+    let ax = 0, ay = 0, az = 0;                 // accumulated steering
+    let cx = 0, cy = 0, cz = 0, count = 0;      // cohesion: neighbor pos sum
+    let alx = 0, aly = 0, alz = 0;              // alignment: neighbor vel sum
+    let sx = 0, sy = 0, sz = 0;                 // separation vector
+
+    for (let j = 0; j < N; j++) {
+      if (j === i) continue;
+      const kj = j * 3;
+      const dx = px - pos[kj], dy = py - pos[kj + 1], dz = pz - pos[kj + 2];
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 < P2) {
+        cx += pos[kj]; cy += pos[kj + 1]; cz += pos[kj + 2];
+        alx += vel[kj]; aly += vel[kj + 1]; alz += vel[kj + 2];
+        count++;
+        if (d2 < S2 && d2 > 0) {
+          const inv = 1 / Math.sqrt(d2);        // push away, ~1/distance
+          sx += dx * inv; sy += dy * inv; sz += dz * inv;
+        }
+      }
+    }
+
+    let s;
+    if (count > 0) {
+      // Cohesion: steer toward neighbor center of mass.
+      s = steerVec(cx / count - px, cy / count - py, cz / count - pz, vx, vy, vz);
+      ax += s[0] * W_COH; ay += s[1] * W_COH; az += s[2] * W_COH;
+      // Alignment: match average neighbor velocity.
+      s = steerVec(alx / count, aly / count, alz / count, vx, vy, vz);
+      ax += s[0] * W_ALI; ay += s[1] * W_ALI; az += s[2] * W_ALI;
+    }
+    if (sx || sy || sz) {
+      // Separation: steer away from close neighbors.
+      s = steerVec(sx, sy, sz, vx, vy, vz);
+      ax += s[0] * W_SEP; ay += s[1] * W_SEP; az += s[2] * W_SEP;
+    }
+
+    // Soft boundary: steer inward when within MARGIN of any face.
+    ax += boundForce(px);  ay += boundForce(py);  az += boundForce(pz);
+
+    // Integrate velocity.
+    let nvx = vx + ax, nvy = vy + ay, nvz = vz + az;
+    // Clamp speed into [MIN_SPEED, MAX_SPEED].
+    let sp = Math.hypot(nvx, nvy, nvz) || 1;
+    const clamped = Math.min(MAX_SPEED, Math.max(MIN_SPEED, sp));
+    const f = clamped / sp;
+    nvx *= f; nvy *= f; nvz *= f;
+    vel[ki] = nvx; vel[ki + 1] = nvy; vel[ki + 2] = nvz;
+  }
+
+  // Position integration in a second pass (so neighbors use same-frame state).
+  for (let i = 0; i < N; i++) {
+    const k = i * 3;
+    pos[k]     += vel[k];
+    pos[k + 1] += vel[k + 1];
+    pos[k + 2] += vel[k + 2];
+  }
+  geometry.attributes.position.needsUpdate = true;
+}
+
+// Reynolds steering toward a desired direction, force-limited. Returns [x,y,z].
+function steerVec(dx, dy, dz, vx, vy, vz) {
+  const m = Math.hypot(dx, dy, dz);
+  if (m === 0) return ZERO;
+  const f = MAX_SPEED / m;
+  let ex = dx * f - vx, ey = dy * f - vy, ez = dz * f - vz;
+  const em = Math.hypot(ex, ey, ez);
+  if (em > MAX_FORCE) {
+    const s = MAX_FORCE / em;
+    ex *= s; ey *= s; ez *= s;
+  }
+  return [ex, ey, ez];
+}
+const ZERO = [0, 0, 0];
+
+// Inward push along one axis. The force ramps up smoothly (quadratic) the
+// deeper a bird strays into the margin, so it eases into a turn instead of
+// hitting a hard wall -> more natural, gradual banking near the edges.
+function boundForce(c) {
+  const lo = -BOUND + MARGIN;
+  const hi = BOUND - MARGIN;
+  if (c < lo) { const t = (lo - c) / MARGIN; return TURN * t * t; }
+  if (c > hi) { const t = (c - hi) / MARGIN; return -TURN * t * t; }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
+// UI controls
+// ---------------------------------------------------------------------------
+const bind = (id, valId, cb) => {
+  const el = document.getElementById(id), out = document.getElementById(valId);
+  const upd = () => { out.textContent = el.value; cb(parseFloat(el.value)); };
+  el.addEventListener('input', upd); upd();
+};
+bind('sep', 'vSep', v => W_SEP = v);
+bind('ali', 'vAli', v => W_ALI = v);
+bind('coh', 'vCoh', v => W_COH = v);
+bind('N', 'vN', v => initBoids(v | 0));
+
+// ---------------------------------------------------------------------------
+// Main loop
+// ---------------------------------------------------------------------------
+initBoids(N);
+addBorder(BOUND);
+frameCube(BOUND);
+function animate() {
+  requestAnimationFrame(animate);
+  step();
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+<a class="__back" href="../index.html#doodles" style="position:fixed;left:14px;bottom:14px;z-index:9999;font:500 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;padding:9px 13px;border-radius:999px;background:rgba(20,20,20,.74);color:#fff;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Back to site</a>
+</body>
+</html>
