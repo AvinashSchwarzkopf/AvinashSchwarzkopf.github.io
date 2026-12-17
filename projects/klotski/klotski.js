@@ -218,11 +218,13 @@
     });
     canvas.addEventListener('pointerup', function () { dragging = false; });
     canvas.addEventListener('pointercancel', function () { dragging = false; });
-    canvas.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      state.zoom = Math.max(0.5, Math.min(12, state.zoom * Math.pow(1.0015, -e.deltaY)));
-      lastInteract = performance.now();
-    }, { passive: false });
+    if (opts.wheel !== false) {
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        state.zoom = Math.max(0.5, Math.min(12, state.zoom * Math.pow(1.0015, -e.deltaY)));
+        lastInteract = performance.now();
+      }, { passive: false });
+    }
 
     // Fit the 1st-99th percentile of projected nodes into the frame.
     function fit(margin) {
@@ -251,7 +253,7 @@
     }
 
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', function () { resize(); if (opts.refitOnResize) fit(opts.fitMargin); });
     reset();
 
     return {
@@ -259,6 +261,7 @@
       closest: function () { var b = Infinity; for (var i = 0; i < trail.length; i++) b = Math.min(b, d2goal(trail[i])); return b; },
       distinct: function () { return visits.size; }, runToEnd: runToEnd, draw: draw, reset: reset,
       start: function () { if (!raf) raf = requestAnimationFrame(loop); },
+      pause: function () { if (raf) cancelAnimationFrame(raf); raf = null; },
       state: state,
       zoomBy: function (f) { state.zoom = Math.max(0.5, Math.min(12, state.zoom * f)); }
     };

@@ -102,55 +102,7 @@
           </figure>
           <div class="body">
             <h3>Overhypothesis formation</h3>
-            <ul class="tags"><li>Language of thought</li><li>Concept learning</li></ul>
             <p>Using a language of thought system to model how learners form rules-about-rules, or overhypotheses.</p>
-            <div class="foot">
-              <p class="lab-note">Lab research, in progress. To hear more, email me at <a href="mailto:avinashschwarzkopf@berkeley.edu?subject=Overhypothesis%20formation">avinashschwarzkopf@berkeley.edu</a>.</p>
-            </div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Emergence -->
-      <li class="project is-live">
-        <div class="when"><span class="date live">In progress</span><span class="sub">since Dec 2026</span></div>
-        <article class="card">
-          <a class="fig" href="projects/emergence/index.html" tabindex="-1" aria-hidden="true">
-            <img src="assets/img/emergence.png" width="1600" height="1200" alt="" loading="lazy">
-          </a>
-          <div class="body">
-            <h3><a href="projects/emergence/index.html">Emergence: what can the rules tell you?</a></h3>
-            <ul class="tags"><li>Cellular automata</li><li>Prediction</li><li>Formal proofs</li></ul>
-            <p>
-              If you know the rule every cell follows, how much of the large-scale behavior can you predict
-              without running the system? And if you only watch the large-scale behavior, how much of the rule
-              can you recover? Using one-dimensional cellular automata, I&rsquo;m mapping where each direction
-              works. For a large class of rules, the rule itself says exactly how much local structure a prediction
-              needs. Below that point, predictions can agree with each other and still be wrong.
-            </p>
-            <div class="foot"><a class="more" href="projects/emergence/index.html">Read more <span class="arr">&rarr;</span></a></div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Neural drift -->
-      <li class="project">
-        <div class="when"><time datetime="2026-06">June 2026</time></div>
-        <article class="card">
-          <a class="fig" href="projects/neural-drift/index.html" tabindex="-1" aria-hidden="true">
-            <img src="assets/img/doodles/neural-drift.jpg" width="800" height="600" alt="" loading="lazy">
-          </a>
-          <div class="body">
-            <h3><a href="projects/neural-drift/index.html">Neural drift: does a reach look the same tomorrow?</a></h3>
-            <ul class="tags"><li>Brain&ndash;computer interfaces</li><li>Neural geometry</li><li>Negative result</li></ul>
-            <p>
-              Brain&ndash;computer interface decoders degrade from day to day as recordings drift. Using human intracortical data
-              from the FALCON benchmark, I looked for low-dimensional structure in reaching that stays stable across days and
-              could be realigned without new labels. It mostly didn&rsquo;t work. Neural states grouped by day rather than by
-              target, and my decoder reached 28&ndash;29% on 8 targets (chance is 12.5%). The write-up covers what I tried, a
-              labeling mistake I caught, and what I&rsquo;d do differently.
-            </p>
-            <div class="foot"><a class="more" href="projects/neural-drift/index.html">Read more <span class="arr">&rarr;</span></a></div>
           </div>
         </article>
       </li>
@@ -159,60 +111,30 @@
       <li class="project">
         <div class="when"><time datetime="2026-06">June 2026</time></div>
         <article class="card">
-          <a class="fig" href="projects/klotski/index.html" tabindex="-1" aria-hidden="true">
-            <img src="assets/img/klotski.jpg" width="1600" height="1200" alt="" loading="lazy">
-          </a>
+          <div class="fig klotski-live" id="klotski-card">
+            <img src="assets/img/klotski.jpg" width="1600" height="1200" alt="The Klotski state graph: thousands of puzzle positions as a web of dots in 3D, with the start in green and solved positions in red." loading="lazy">
+            <canvas aria-label="Rotating 3D map of every Klotski position. Click to watch the agent try to solve the puzzle."></canvas>
+            <button class="kl-play" type="button">&#9654; Watch it run</button>
+            <span class="kl-status" aria-live="polite"></span>
+          </div>
           <div class="body">
-            <h3><a href="projects/klotski/index.html">Solving Klotski by walking through it</a></h3>
-            <ul class="tags"><li>Cognitive maps</li><li>Planning</li><li>Graphs</li></ul>
+            <h3>Solving Klotski by walking through it</h3>
             <p>
               Inspired by <a href="https://www.youtube.com/@2swap" target="_blank" rel="noopener">2swap&rsquo;s</a> video
               on Klotski&rsquo;s state space, I mapped all 25,955 positions of the sliding-block puzzle as a graph.
-              My contribution was to treat that graph as a <em>place</em>. I laid it out in 3D space, then let an agent
-              solve the puzzle by navigating it. Borrowing from the hippocampal navigation literature, the agent imagines
-              short paths ahead and heads toward the goal, the way an animal plans through a map rather than reasoning
-              about puzzle pieces. Next steps would be trying different numbers of dimensions to see how the
-              efficacy of the agent changes.
+              I laid it out in 3D space, then let an agent solve the puzzle by navigating it. Borrowing from the
+              hippocampal navigation literature, the agent imagines short paths ahead and heads toward the goal, the
+              way an animal plans through a map rather than reasoning about puzzle pieces. Next steps would be trying
+              different numbers of dimensions to see how the efficacy of the agent changes.
             </p>
-            <div class="foot"><a class="more" href="projects/klotski/index.html">Read more and watch it run <span class="arr">&rarr;</span></a></div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Bolivia -->
-      <li class="project">
-        <div class="when"><time datetime="2025-07">July 2025</time></div>
-        <article class="card">
-          <div class="mosaic" data-gallery="bolivia">
-            <button type="button" data-src="assets/img/bolivia/river.jpg" data-caption="The river, from the bank." aria-label="Open photo: the river">
-              <img src="assets/img/bolivia/river.jpg" alt="A wide brown river under a blue sky with tall white clouds, lined by dense forest." loading="lazy">
-            </button>
-            <button type="button" data-src="assets/img/bolivia/howlers.mp4" data-poster="assets/img/bolivia/howlers.jpg" data-type="video" data-caption="Red howler monkeys in the canopy." aria-label="Play video: howler monkeys">
-              <img src="assets/img/bolivia/howlers.jpg" alt="A red howler monkey climbing through the forest canopy." loading="lazy">
-              <span class="badge">&#9654; Video</span>
-            </button>
-            <button type="button" data-src="assets/img/bolivia/parrot.jpg" data-caption="A visitor during a study session in the schoolhouse." aria-label="Open photo: parrot in the schoolhouse">
-              <img src="assets/img/bolivia/parrot.jpg" alt="Avinash smiling at a desk in a schoolhouse with a green parrot perched on his hand." loading="lazy">
-              <span class="badge">4 photos</span>
-            </button>
-            <button type="button" hidden data-src="assets/img/bolivia/riverbank.jpg" data-caption="On a dry riverbank, Bolivian Amazon." aria-label="Open photo: riverbank"></button>
-          </div>
-          <div class="body">
-            <h3>Fieldwork in the Bolivian Amazon</h3>
-            <ul class="tags"><li>Field research</li><li>Cross-cultural</li></ul>
-            <p>
-              Field research in the Bolivian Amazon, running a concept-learning study with indigenous Amazonian
-              children and adults. The results became the working paper listed under
-              <a href="#publications">Publications</a>. These are some of my photos from the trip.
-            </p>
-            <div class="foot"><button class="more" type="button" data-open-gallery="bolivia">View photos <span class="arr">&rarr;</span></button></div>
+            <div class="foot"><button class="more" type="button" data-klotski-run>Watch it run <span class="arr">&rarr;</span></button></div>
           </div>
         </article>
       </li>
 
       <!-- FSM -->
-      <li class="project">
-        <div class="when"><time datetime="2024-06">June 2024</time><span class="sub">Piantadosi Lab</span></div>
+      <li class="project is-live">
+        <div class="when"><span class="date live">In progress</span><span class="sub">Piantadosi Lab</span></div>
         <article class="card">
           <figure class="fig">
             <svg viewBox="0 0 400 300" role="img" aria-labelledby="fsm-t">
@@ -247,11 +169,65 @@
           </figure>
           <div class="body">
             <h3>Using finite state machines to predict learning patterns</h3>
-            <ul class="tags"><li>Logical complexity</li><li>Automata</li><li>Learning</li></ul>
             <p>Can we use a more fundamental computational measure of logical complexity to predict learning outcomes?</p>
-            <div class="foot">
-              <p class="lab-note">Lab research. To hear more, email me at <a href="mailto:avinashschwarzkopf@berkeley.edu?subject=Finite%20state%20machines%20project">avinashschwarzkopf@berkeley.edu</a>.</p>
-            </div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Bolivia -->
+      <li class="project">
+        <div class="when"><time datetime="2025-07">July 2025</time></div>
+        <article class="card">
+          <div class="mosaic" data-gallery="bolivia">
+            <button type="button" data-src="assets/img/bolivia/river.jpg" data-caption="The river, from the bank." aria-label="Open photo: the river">
+              <img src="assets/img/bolivia/river.jpg" alt="A wide brown river under a blue sky with tall white clouds, lined by dense forest." loading="lazy">
+            </button>
+            <button type="button" data-src="assets/img/bolivia/howlers.mp4" data-poster="assets/img/bolivia/howlers.jpg" data-type="video" data-caption="Red howler monkeys in the canopy." aria-label="Play video: howler monkeys">
+              <img src="assets/img/bolivia/howlers.jpg" alt="A red howler monkey climbing through the forest canopy." loading="lazy">
+              <span class="badge">&#9654; Video</span>
+            </button>
+            <button type="button" data-src="assets/img/bolivia/parrot.jpg" data-caption="A visitor during a study session in the schoolhouse." aria-label="Open photo: parrot in the schoolhouse">
+              <img src="assets/img/bolivia/parrot.jpg" alt="Avinash smiling at a desk in a schoolhouse with a green parrot perched on his hand." loading="lazy">
+              <span class="badge">4 photos</span>
+            </button>
+            <button type="button" hidden data-src="assets/img/bolivia/riverbank.jpg" data-caption="On a dry riverbank, Bolivian Amazon." aria-label="Open photo: riverbank"></button>
+          </div>
+          <div class="body">
+            <h3>Fieldwork in the Bolivian Amazon</h3>
+            <p>
+              Field research in the Bolivian Amazon, running a concept-learning study with indigenous Amazonian
+              children and adults. The results became the working paper listed under
+              <a href="#publications">Publications</a>. These are some of my photos from the trip.
+            </p>
+            <div class="foot"><button class="more" type="button" data-open-gallery="bolivia">View photos <span class="arr">&rarr;</span></button></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Emergence -->
+      <li class="project is-live">
+        <div class="when"><span class="date live">In progress</span><span class="sub">since Dec 2026</span></div>
+        <article class="card">
+          <figure class="fig">
+            <img src="assets/img/emergence.png" width="1600" height="1200" alt="Space-time diagrams of four elementary cellular automata: rules 18, 54, 62 and 110." loading="lazy">
+          </figure>
+          <div class="body">
+            <h3>Emergence</h3>
+            <p>Wanted to know if I could get Claude to write proofs in Lean. I tasked it with coming up with something interesting about emergence and am letting it run&hellip;</p>
+          </div>
+        </article>
+      </li>
+
+      <!-- Neural drift -->
+      <li class="project">
+        <div class="when"><time datetime="2026-06">June 2026</time></div>
+        <article class="card">
+          <figure class="fig">
+            <img src="assets/img/doodles/neural-drift.jpg" width="800" height="600" alt="A 3D plot of average neural states, grouped by recording day rather than by reach target." loading="lazy">
+          </figure>
+          <div class="body">
+            <h3>Failing to fix neural drift</h3>
+            <p>BCI decoders have to start from scratch because the interfaces move around over time. I looked for some kind of structure that stayed stable across days in intracortical data from the FALCON benchmark. I didn&rsquo;t find anything.</p>
           </div>
         </article>
       </li>
@@ -286,7 +262,6 @@
       <span class="num">03 &mdash; Doodles</span>
       <div>
         <h2 id="doodles-h">Doodles</h2>
-        <p style="margin-top:12px">These aren&rsquo;t new ideas. They&rsquo;re things I thought were cool and wanted to rebuild myself to see how they work. Each one runs in your browser.</p>
       </div>
     </div>
     <ul class="doodles">
@@ -295,7 +270,6 @@
           <div class="thumb"><img src="assets/img/doodles/game-of-life.jpg" width="800" height="600" alt="A Game of Life grid with glowing live cells and faded trails." loading="lazy"></div>
           <div class="txt">
             <h3>Game of Life</h3>
-            <p>Conway&rsquo;s cellular automaton. Draw on the grid, drop in patterns, and watch three rules make gliders and oscillators.</p>
             <span class="go">Play &rarr;</span>
           </div>
         </a>
@@ -305,7 +279,6 @@
           <div class="thumb"><img src="assets/img/doodles/murmuration.jpg" width="800" height="600" alt="A flock of small dark birds forming swirling clumps against a pale sky." loading="lazy"></div>
           <div class="txt">
             <h3>Murmuration</h3>
-            <p>A 3D boids flock. Each bird only steers by separation, alignment, and cohesion, and the swirling shapes come from that.</p>
             <span class="go">Play &rarr;</span>
           </div>
         </a>
@@ -315,7 +288,6 @@
           <div class="thumb"><img src="assets/img/doodles/v1-orientation-maps.jpg" width="800" height="600" alt="A rainbow orientation map beside a column of striped receptive fields." loading="lazy"></div>
           <div class="txt">
             <h3>Visual cortex from scratch</h3>
-            <p>A self-organizing map trained on image patches. Its units become edge detectors and arrange themselves into V1-like orientation maps.</p>
             <span class="go">Play &rarr;</span>
           </div>
         </a>
