@@ -2,9 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Avinash Schwarzkopf</title>
-<meta http-equiv="refresh" content="0; url=../../index.html#projects">
-<link rel="canonical" href="https://avinashschwarzkopf.github.io/#projects">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving Klotski by walking through it — Avinash Schwarzkopf</title>
+<meta name="description" content="Every position of the Klotski puzzle laid out in 3D, and an agent that tries to solve it by navigating that map.">
+<meta property="og:image" content="https://avinashschwarzkopf.github.io/assets/img/klotski.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  .viewer-page { padding: 40px 0 72px; }
+  .viewer-page h1 { font: 500 clamp(30px, 4.5vw, 44px)/1.1 var(--serif); letter-spacing: -.02em; margin: 18px 0 22px; }
+  #kv { display: block; width: 100%; height: min(74vh, 720px); cursor: grab; touch-action: none; }
+  #kv:active { cursor: grabbing; }
+  @media (pointer: coarse) { #kv { touch-action: pan-y; height: min(64vh, 560px); } }
+</style>
 </head>
-<body><p>This page has moved to <a href="../../index.html#projects">the projects list</a>.</p></body>
+<body>
+
+<nav class="nav scrolled" aria-label="Site">
+  <div class="wrap">
+    <a class="mark" href="../../index.html">Avinash Schwarzkopf</a>
+    <ul>
+      <li><a href="../../index.html#projects">Projects</a></li>
+      <li><a href="../../index.html#doodles">Doodles</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="viewer-page">
+  <div class="wrap">
+    <a class="back" href="../../index.html#projects" style="font:500 13px/1 var(--mono);color:var(--muted);text-decoration:none">&larr; All projects</a>
+    <h1>Solving Klotski by walking through it</h1>
+
+    <div class="panel dark-panel">
+      <div class="bar">
+        <button class="chip go" id="run" type="button">&#9654; Run the agent</button>
+        <button class="chip" id="stop" type="button">Pause</button>
+        <button class="chip" id="zin" type="button" aria-label="Zoom in">+</button>
+        <button class="chip" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+        <span class="spacer"></span>
+        <span class="readout" id="status" aria-live="polite">Drag to rotate &middot; scroll to zoom</span>
+      </div>
+      <canvas id="kv" aria-label="A 3D map of all 25,955 Klotski positions. Start is green, solved positions are red, the agent's path is blue."></canvas>
+      <div class="legend">
+        <span><i style="background:#7ad98a"></i>start position</span>
+        <span><i style="background:#ff6a55"></i>solved positions</span>
+        <span><i style="background:#7fa8ff"></i>agent&rsquo;s path</span>
+        <span><i style="background:#fff;opacity:.6"></i>imagined walks, this step</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="data/graph.js"></script>
+<script src="data/pos.js"></script>
+<script src="klotski.js"></script>
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  var view = KlotskiView(document.getElementById('kv'), {
+    yaw: 1.57, pitch: 0, refitOnResize: true, fitMargin: 0.05,
+    onStatus: function (s) {
+      if (s.solved) statusEl.innerHTML = '<b>Solved</b> in ' + s.steps + ' steps';
+      else if (s.capped) statusEl.innerHTML = 'Stuck after <b>' + s.steps + '</b> steps';
+      else statusEl.innerHTML = 'step <b>' + s.steps + '</b>';
+    }
+  });
+  view.fit(0.05);
+  view.start();
+  document.getElementById('run').addEventListener('click', function () {
+    view.state.auto = false;   // idle turning stops for good once the agent runs
+    view.run();
+  });
+  document.getElementById('stop').addEventListener('click', function () { view.stop(); });
+  document.getElementById('zin').addEventListener('click', function () { view.zoomBy(1.25); });
+  document.getElementById('zout').addEventListener('click', function () { view.zoomBy(0.8); });
+})();
+</script>
+</body>
 </html>
