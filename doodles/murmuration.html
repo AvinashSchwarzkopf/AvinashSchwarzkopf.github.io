@@ -42,7 +42,8 @@
   <input id="coh" type="range" min="0" max="3" step="0.1" value="0.9" />
 </div>
 
-<!-- Three.js + OrbitControls via import map (CDN, no build step needed) -->
+<!-- Three.js + OrbitControls: bundled copy in vendor/, CDN as a fallback
+     (e.g. when the page is opened straight from disk). -->
 <script type="importmap">
 {
   "imports": {
@@ -53,14 +54,34 @@
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+function fail(msg) {
+  document.getElementById('hud').innerHTML = '<b>3D Murmuration</b><br>' + msg;
+  throw new Error(msg);
+}
+
+let THREE, OrbitControls;
+try {
+  THREE = await import('./vendor/three/three.module.min.js');
+  ({ OrbitControls } = await import('./vendor/three/OrbitControls.js'));
+} catch (e) {
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  } catch (e2) {
+    fail('Couldn\u2019t load the 3D library. Try refreshing.');
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Scene setup
 // ---------------------------------------------------------------------------
 const canvas = document.getElementById('canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  fail('This browser couldn\u2019t start WebGL, which the simulation needs.');
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 
